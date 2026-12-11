@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+
+    match /users/{uid} {
+      // A user can read their own profile. Only a trusted admin claim can inspect all profiles.
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.isAdmin == false;
+      // Users cannot promote themselves or change their role. Admin role is managed with Admin SDK.
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','updatedAtClient']);
+      allow delete: if isAdmin();
+
+      match /activity/{activityId} {
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['action','details','createdAt','createdAtClient','deviceId','deviceName']);
+        allow read: if isOwner(uid) || isAdmin();
+        allow update, delete: if isAdmin();
+      }
+      match /reports/{reportId} {
+        allow create: if isOwner(uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.keys().hasOnly(['uid','name','content','type','reportType','datasetName','createdAt','createdAtClient','deletedByUser'])
+          && request.resource.data.deletedByUser == false
+          && request.resource.data.content is string
+          && request.resource.data.content.size() <= 700000;
+        allow read: if isOwner(uid) || isAdmin();
+        allow update: if isOwner(uid)
+          && resource.data.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deletedByUser','deletedAt','deletedAtClient'])
+          && request.resource.data.deletedByUser == true;
+        allow delete: if isAdmin();
+      }
+      match /sessions/{sessionId} {
+        // Session documents are private to their owner; normal client code maintains its active lease.
+        allow read, write, delete: if isOwner(uid) || isAdmin();
+      }
+    }
+
+    match /reviews/{reviewId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.suggestion is string;
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow update, delete: if isAdmin();
+    }
+  }
+}

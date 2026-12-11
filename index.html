@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#203d49">
+  <meta name="description" content="Insightlyx — a polished, browser-based data analysis workspace.">
+  <title>Insightlyx — Data Analysis Workspace</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.svg" type="image/svg+xml">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark" aria-hidden="true"></div><div><strong>Insightlyx</strong><small>DATA WORKSPACE</small></div></div>
+      <nav id="navigation" aria-label="Main workspace">
+        <button class="nav-item active" data-page="overview" title="Overview" aria-label="Overview"><b>◫</b><span>Overview</span></button>
+        <button class="nav-item" data-page="editor" title="Data Editor" aria-label="Data Editor"><b>▦</b><span>Data Editor</span></button>
+        <button class="nav-item" data-page="cleaning" title="Data Cleaning" aria-label="Data Cleaning"><b>✧</b><span>Data Cleaning</span></button>
+        <button class="nav-item" data-page="analysis" title="Statistics" aria-label="Statistics"><b>∑</b><span>Statistics</span></button>
+        <button class="nav-item" data-page="pivot" title="Pivot Analysis" aria-label="Pivot Analysis"><b>▤</b><span>Pivot Analysis</span></button>
+        <button class="nav-item" data-page="charts" title="Visualization" aria-label="Visualization"><b>◒</b><span>Visualization</span></button>
+        <button class="nav-item" data-page="python" title="Python Lab" aria-label="Python Lab"><b>⌘</b><span>Python Lab</span></button>
+        <button class="nav-item" data-page="sql" title="SQL Playground" aria-label="SQL Playground"><b>⌗</b><span>SQL Playground</span></button>
+        <button class="nav-item" data-page="reports" title="Reports & Export" aria-label="Reports & Export"><b>▧</b><span>Reports & Export</span></button>
+        <button class="nav-item" data-page="help" title="Help Centre" aria-label="Help Centre"><b>?</b><span>Help Centre</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="privacy-dot"></div><span>Private workspace · Account protected</span></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
+        <div><div class="eyebrow">DATA ANALYSIS PLATFORM</div><h1 id="pageTitle">Overview</h1></div>
+        <div class="top-actions">
+          <span class="dataset-name" id="datasetName">No dataset loaded</span>
+          <button class="btn btn-primary" id="topImport">＋ Import data</button>
+          <div id="userMenu" class="user-menu hidden"><button id="navProfile" class="icon-action" title="My profile" aria-label="My profile">◎</button><button id="navHistory" class="icon-action" title="My history" aria-label="My history">◷</button><button id="navReviews" class="icon-action" title="My reviews" aria-label="My reviews">☆</button><button id="navAdmin" class="icon-action hidden" title="Admin dashboard" aria-label="Admin dashboard">♙</button><button id="logoutButton" class="btn btn-secondary">Log out</button></div>
+        </div>
+      </header>
+
+      <section class="page active" id="page-overview">
+        <div class="hero">
+          <div><div class="pill">✦ Your data, understood</div><h2>Turn raw data into<br><em>meaningful insights.</em></h2>
+          <p>Import a dataset, clean it, explore patterns and create reports — all in one workspace.</p>
+          <button class="btn btn-light" id="heroImport">Import your first dataset <b>→</b></button></div>
+          <div class="hero-art"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="mini-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="hero-tag">DATA → INSIGHT</div></div>
+        </div>
+        <div class="section-head"><div><h3>Workspace snapshot</h3><p>Your current dataset at a glance.</p></div><span class="muted" id="lastSaved">No project loaded</span></div>
+        <div class="stat-grid">
+          <article class="stat-card"><span>ROWS</span><strong id="overviewRows">—</strong><small>Records in dataset</small></article>
+          <article class="stat-card"><span>COLUMNS</span><strong id="overviewCols">—</strong><small>Available fields</small></article>
+          <article class="stat-card"><span>MISSING CELLS</span><strong id="overviewMissing">—</strong><small>Values to review</small></article>
+          <article class="stat-card"><span>DUPLICATE ROWS</span><strong id="overviewDuplicates">—</strong><small>Repeated records</small></article>
+        </div>
+        <div class="panel" style="margin-bottom:22px"><div class="panel-head"><div><h3>Understand my dataset</h3><p>Automatic profile of the currently active sheet.</p></div><button class="btn btn-secondary" id="profileDataset">Analyse dataset</button></div><div id="datasetProfile" class="report-preview">Import a dataset and choose Analyse dataset to see column types, missing values, unique values and suggested next steps.</div></div>
+        <div class="two-col">
+          <div class="panel"><div class="panel-head"><div><h3>Quick start</h3><p>Move through the analysis workflow.</p></div></div>
+            <div class="quick-list">
+              <button data-go="editor"><b class="quick-icon">▦</b><span><strong>Explore your data</strong><small>View, search, sort and edit cells</small></span><i>→</i></button>
+              <button data-go="cleaning"><b class="quick-icon">✧</b><span><strong>Clean your dataset</strong><small>Find missing values and duplicates</small></span><i>→</i></button>
+              <button data-go="analysis"><b class="quick-icon">∑</b><span><strong>Analyse statistics</strong><small>Understand distributions and patterns</small></span><i>→</i></button>
+              <button data-go="charts"><b class="quick-icon">◒</b><span><strong>Visualize insights</strong><small>Build charts from your columns</small></span><i>→</i></button>
+            </div>
+          </div>
+          <div class="panel"><div class="panel-head"><div><h3>Import a dataset</h3><p>Start with a file from your device.</p></div></div>
+            <label class="dropzone" id="dropzone"><input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.json,.txt" hidden><span class="upload-icon">↑</span><strong>Drop your file here</strong><small>or <u>browse files</u></small><small class="formats">CSV · XLSX · XLS · JSON · TXT</small></label>
+            <div class="hint">Files are processed in your browser in this starter version.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-editor">
+        <div class="section-head"><div><h3>Data Editor</h3><p>Edit your dataset like a spreadsheet.</p></div><div class="inline-actions"><input id="tableSearch" class="input search-input" placeholder="Search all values…"><button class="btn btn-secondary" id="addRow">＋ Add row</button><button class="btn btn-secondary" id="addColumn">＋ Add column</button><button class="btn btn-secondary" id="deleteColumn">− Delete column</button></div></div>
+        <div class="sheet-workspace"><div class="sheet-picker"><label for="sheetTabs">Saved data sheets</label><select class="input" id="sheetTabs" aria-label="Choose a saved data sheet"></select></div><div class="sheet-actions"><button class="btn btn-primary" id="newSheet">＋ New sheet</button><button class="btn btn-secondary" id="importSheet">↑ Import into sheet</button><button class="btn btn-secondary" id="closeSheet">Close sheet</button><button class="btn btn-secondary" id="renameSheet">Rename</button><button class="btn btn-danger-soft" id="deleteSheet">Delete</button></div></div>
+        <div class="toolbar"><span id="tableInfo">Import a dataset to begin.</span><button class="text-btn" id="downloadCsv">↓ Export CSV</button><button class="text-btn" id="undoBtn">↶ Undo</button></div>
+        <div class="table-wrap" id="tableWrap"><div class="empty-state">Your spreadsheet will appear here after importing a dataset.</div></div>
+        <p class="footnote">Tip: click a cell to edit it. Your sheets are saved automatically in this browser for your signed-in account. Close a sheet to keep it in Saved data sheets; reopen it any time from the dropdown. Use Import into sheet to load a file into the currently open sheet.</p>
+      </section>
+
+      <section class="page" id="page-cleaning">
+        <div class="section-head"><div><h3>Data Cleaning Lab</h3><p>Identify quality issues and choose how to resolve them.</p></div><button class="btn btn-secondary" id="refreshQuality">↻ Refresh scan</button></div>
+        <div class="stat-grid compact">
+          <article class="stat-card"><span>MISSING CELLS</span><strong id="cleanMissing">—</strong><small>Blank or null values</small></article>
+          <article class="stat-card"><span>DUPLICATE ROWS</span><strong id="cleanDuplicates">—</strong><small>Exact repeated rows</small></article>
+          <article class="stat-card"><span>EMPTY ROWS</span><strong id="cleanEmptyRows">—</strong><small>Rows with no values</small></article>
+          <article class="stat-card"><span>COLUMNS</span><strong id="cleanColumns">—</strong><small>Fields scanned</small></article>
+        </div>
+        <div class="panel"><div class="panel-head"><div><h3>Missing value treatment</h3><p>Select a column and a method. Numeric methods apply only to numeric columns.</p></div></div>
+          <div class="control-grid"><label>Column<select id="missingColumn"></select></label><label>Method<select id="missingMethod"><option value="mean">Fill with mean</option><option value="median">Fill with median</option><option value="mode">Fill with mode</option><option value="zero">Fill with 0</option><option value="text">Fill with custom value</option><option value="drop">Delete rows with missing values</option></select></label><label id="customValueWrap" class="hidden">Custom value<input id="customValue" class="input" placeholder="Enter value"></label><button class="btn btn-primary align-end" id="applyMissing">Apply treatment</button></div>
+          <div class="notice">Mean and median are intended for numeric data. Mode can be used for categorical data. Imputation changes the dataset, so review the result and export a copy.</div>
+        </div>
+        <div class="panel"><div class="panel-head"><div><h3>Column quality profile</h3><p>Missing values and detected data type for each field.</p></div></div><div class="table-wrap" id="qualityTable"><div class="empty-state">Import data to scan column quality.</div></div></div>
+        <div class="panel"><div class="panel-head"><div><h3>Other cleaning operations</h3></div></div><div class="action-row"><button class="btn btn-secondary" id="removeDuplicates">Remove duplicate rows</button><button class="btn btn-secondary" id="removeEmptyRows">Remove empty rows</button><button class="btn btn-secondary" id="trimText">Trim text spaces</button><button class="btn btn-secondary" id="undoCleaning">Undo last change</button></div></div>
+      </section>
+
+      <section class="page" id="page-analysis">
+        <div class="section-head"><div><h3>Statistics Lab</h3><p>Descriptive statistics for numerical and categorical columns.</p></div><button class="btn btn-secondary" id="refreshStats">↻ Recalculate</button></div>
+        <div class="panel"><div class="control-grid"><label>Choose column<select id="statsColumn"></select></label><div class="stat-callout"><small>Selected field</small><strong id="statsSelected">—</strong></div></div></div>
+        <div class="stat-grid" id="statsCards">
+          <article class="stat-card"><span>COUNT</span><strong>—</strong></article><article class="stat-card"><span>MEAN</span><strong>—</strong></article><article class="stat-card"><span>MEDIAN</span><strong>—</strong></article><article class="stat-card"><span>MODE</span><strong>—</strong></article>
+        </div>
+        <div class="panel"><div class="panel-head"><div><h3>Detailed statistical summary</h3><p>Calculated from non-missing values in the selected column.</p></div></div><div id="statsDetails" class="summary-grid"><div class="empty-state">Import a dataset to calculate statistics.</div></div></div>
+      </section>
+
+      <section class="page" id="page-pivot">
+        <div class="section-head"><div><h3>Pivot Analysis</h3><p>Summarize records by categories and numeric measures.</p></div></div>
+        <div class="panel"><div class="control-grid"><label>Group rows by<select id="pivotGroup"></select></label><label>Measure column<select id="pivotValue"></select></label><label>Aggregation<select id="pivotAgg"><option value="sum">Sum</option><option value="count">Count</option><option value="average">Average</option><option value="min">Minimum</option><option value="max">Maximum</option></select></label><button class="btn btn-primary align-end" id="runPivot">Create pivot</button></div></div>
+        <div class="panel"><div class="panel-head"><div><h3>Pivot result</h3><p>Grouped summary based on your selected fields.</p></div><button class="text-btn" id="exportPivot">↓ Export result</button></div><div class="table-wrap" id="pivotResult"><div class="empty-state">Choose fields and create a pivot table.</div></div></div>
+      </section>
+
+      <section class="page" id="page-charts">
+        <div class="section-head"><div><h3>Visualization Studio</h3><p>Create charts directly from your dataset.</p></div></div>
+        <div class="panel"><div class="panel-head"><div><h3>How chart selection works</h3><p><b>Category / X-axis</b> = which group to compare (for example City). <b>Value / Y-axis</b> = what number to calculate (for example Sales). <b>Count records</b> = count rows in each group. Use Sum/Average only for real numeric measures, never IDs such as PAN, UAN, phone or account numbers.</p></div></div><div class="control-grid"><label>Chart type<select id="chartType"><option value="bar">Bar chart</option><option value="line">Line chart</option><option value="pie">Pie chart</option><option value="doughnut">Donut chart</option><option value="scatter">Scatter plot</option></select></label><label>Category / X-axis<select id="chartLabel"></select></label><label>Value / Y-axis<select id="chartValue"></select></label><label>Calculation<select id="chartAgg"><option value="count">Count records</option><option value="sum">Sum numeric values</option><option value="average">Average numeric values</option></select></label><button class="btn btn-primary align-end" id="buildChart">Generate chart</button></div></div>
+        <div class="notice" id="chartGuidance">Choose a chart type and columns. Insightlyx will explain the calculation before drawing the chart.</div><div class="panel chart-panel"><div class="panel-head"><div><h3 id="chartHeading">Your visualization</h3><p>Chart values are calculated from the currently loaded dataset.</p></div><button class="text-btn" id="downloadChart">↓ Download PNG</button></div><div class="chart-area"><canvas id="mainChart"></canvas><div class="empty-state" id="chartEmpty">Choose columns and generate a chart.</div></div></div>
+      </section>
+
+      <section class="page" id="page-python">
+        <div class="section-head"><div><h3>Python Lab</h3><p>Run Python in your browser using Pyodide. Internet is needed to load the runtime initially.</p></div><span class="pill" id="pythonStatus">Runtime not loaded</span></div>
+        <div class="notice">Your active Insightlyx sheet is passed to Python as <code>df</code>. Click <b>Load Python runtime</b> and wait until the status says <b>Python ready · Pandas loaded</b>. The first load needs internet. This runs locally in your browser.</div>
+        <div class="code-toolbar"><span>PYTHON NOTEBOOK · CELL 1</span><button class="btn btn-secondary" id="loadPython">Load Python runtime</button><button class="btn btn-primary" id="runPython">▶ Run code</button></div>
+        <textarea id="pythonCode" class="code-editor" spellcheck="false">import pandas as pd
+print(df.head())
+print("\\nMissing values:")
+print(df.isna().sum())
+print("\\nSummary:")
+print(df.describe(include="all"))</textarea>
+        <div class="console"><div class="console-head">OUTPUT CONSOLE <button class="text-btn" id="clearPython">Clear</button></div><pre id="pythonOutput">Load the Python runtime to execute code.</pre></div>
+      </section>
+
+      <section class="page" id="page-sql">
+        <div class="section-head"><div><h3>SQL Playground</h3><p>Query the currently active sheet with SQL.</p></div><span class="pill" id="sqlStatus">SQL engine not loaded</span></div>
+        <div class="notice">Click <b>Load SQL engine</b> once, then run queries against the active sheet using the table name <code>dataset</code>. The first load needs internet. Queries run locally in your browser using DuckDB-Wasm.</div>
+        <div class="code-toolbar"><span>SQL EDITOR</span><button class="btn btn-secondary" id="loadSql">Load SQL engine</button><button class="btn btn-secondary" id="insertSql">Insert example</button><button class="btn btn-primary" id="runSql">Run query</button></div>
+        <textarea id="sqlCode" class="code-editor" spellcheck="false">SELECT Category, SUM(TRY_CAST(Revenue AS DOUBLE)) AS total_revenue
+FROM dataset
+GROUP BY Category
+ORDER BY total_revenue DESC;</textarea>
+        <div class="console"><div class="console-head">QUERY RESULTS</div><pre id="sqlOutput">Import a dataset, load the SQL engine, then run a query.</pre><div id="sqlResultTable"></div></div>
+      </section>
+
+      <section class="page" id="page-reports">
+        <div class="section-head"><div><h3>Reports & Export</h3><p>Export real results from the current working dataset.</p></div></div>
+        <div class="report-grid">
+          <button class="report-card" id="reportCsv"><span>▤</span><strong>Export CSV</strong><small>Download current dataset</small></button>
+          <button class="report-card" id="reportJson"><span>{ }</span><strong>Export JSON</strong><small>Download structured data</small></button>
+          <button class="report-card" id="reportSummary"><span>∑</span><strong>Analysis summary</strong><small>Download statistics report</small></button>
+          <button class="report-card" id="printReport"><span>▧</span><strong>Print / Save PDF</strong><small>Open a printable report</small></button>
+        </div>
+        <div class="panel"><div class="panel-head"><div><h3>Report methodology</h3><p>Every report should disclose how its metrics were calculated.</p></div></div><div id="reportPreview" class="report-preview">Import a dataset to generate a report preview.</div></div>
+      </section>
+
+      <section class="page" id="page-help">
+        <div class="section-head"><div><h3>Help & Learning Centre</h3><p>Learn each tool from beginner to advanced level.</p></div><input class="input search-input" id="helpSearch" placeholder="Search help topics…"></div>
+        <div class="help-layout"><div class="help-menu" id="helpMenu"></div><article class="panel help-article" id="helpArticle"><div class="eyebrow">INSIGHTLYX GUIDE</div><h2>Welcome to the Help Centre</h2><p>Choose a topic to learn what it does, why it matters, when to use it and how to apply it.</p></article></div>
+      </section>
+
+      <footer>Insightlyx · Data analysis workspace <span>Prototype build · Verify results before business decisions</span></footer>
+
+      <section class="page" id="page-profile"><div class="section-head"><div><h3>My Profile</h3><p>Your private account information.</p></div></div><div class="panel" id="profileDetails"><p>Loading profile…</p></div><div class="panel"><h3>Account security</h3><p>Your account data is private. Only you and the authorized Insightlyx administrator can access the account records allowed by policy.</p></div></section>
+      <section class="page" id="page-history"><div class="section-head"><div><h3>My History & Saved Reports</h3><p>View, download or hide your saved reports. Hiding a report does not erase the administrator record.</p></div><button class="btn btn-secondary" id="refreshHistory">↻ Refresh</button></div><div class="panel" id="historyList">Loading…</div></section>
+      <section class="page" id="page-reviews"><div class="section-head"><div><h3>Feedback & Reviews</h3><p>Rate Insightlyx and suggest what we should improve.</p></div></div><form class="panel" id="reviewForm"><label>Rating (required)<select id="reviewRating" required><option value="">Choose 1–5 stars</option><option value="1">★☆☆☆☆ — 1</option><option value="2">★★☆☆☆ — 2</option><option value="3">★★★☆☆ — 3</option><option value="4">★★★★☆ — 4</option><option value="5">★★★★★ — 5</option></select></label><label class="review-label">Suggestion / feature request (optional)<textarea id="reviewSuggestion" class="input" rows="4" placeholder="What should we improve next?"></textarea></label><button class="btn btn-primary" type="submit">Submit review</button><p id="reviewMessage" class="muted"></p></form><div class="panel"><h3>My submitted reviews</h3><div id="reviewList"></div></div></section>
+      <section class="page" id="page-admin"><div class="section-head"><div><h3>Administrator Dashboard</h3><p>Restricted to the verified Insightlyx administrator account.</p></div><button class="btn btn-secondary" id="refreshAdmin">↻ Refresh</button></div><div class="notice">Admin activity is private. Regular users cannot read other accounts, administrator profiles, or the admin activity dashboard.</div><div class="panel" id="adminUsers">Loading admin data…</div></section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+  <div id="authGate" class="auth-gate hidden" aria-modal="true" role="dialog"><div class="auth-card"><div class="auth-brand"><div class="brand-mark" aria-hidden="true"></div><div><strong>Insightlyx</strong><small>DATA WORKSPACE</small></div></div><p class="eyebrow">SECURE WORKSPACE</p><h1 id="authTitle">Welcome to Insightlyx</h1><p class="auth-subtitle" id="authSubtitle">Sign in or create an account to continue to your selected tool.</p><form id="authForm"><input type="hidden" id="authMode" value="login"><label>Email address<input id="authEmail" type="email" class="input" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="authPassword" type="password" class="input" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></label><label id="accountTypeWrap" class="hidden">Choose account type<select id="accountType"><option value="personal">Personal use</option><option value="business">Business use</option></select></label><button class="btn btn-primary auth-submit" type="submit">Continue</button></form><div id="verifyStep" class="verify-step hidden"><p>We sent a verification link to your email address.</p><button id="verifyButton" class="btn btn-primary" type="button">I have verified my email</button></div><button id="forgotPassword" class="text-btn">Forgot password?</button><button id="switchAuth" class="text-btn">New here? Create account</button><p id="authMessage" class="auth-message"></p><small class="auth-privacy">Your workspace and activity are separated by account security rules.</small></div></div>
+  <script type="module" src="firebase-auth.js"></script>
+  <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("PWA offline cache unavailable",e)));}</script>
+</body>
+</html>
